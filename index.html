@@ -429,8 +429,14 @@ function renderAuth(){let a=document.getElementById('auth');if(!U.auth){if(a)a.r
   const f=document.getElementById('aform');f.addEventListener('submit',e=>{e.preventDefault();submitAuth()});
   const first=document.getElementById(U.authTab==='reg'?'a-name':'a-user');if(first&&!U.noFocus)first.focus()}
 
+const ROUTE={home:['','Trang chủ'],exams:['thi-thu','Thi thử'],quiz:['lam-bai','Làm bài'],result:['ket-qua','Kết quả'],review:['xem-lai','Xem lại câu sai'],tips:['hoc-meo','Học mẹo'],flash:['flashcard','Flashcard'],search:['tra-nhanh','Tra nhanh']};
+function syncRoute(){const r=ROUTE[U.screen]||ROUTE.home;document.title=(r[0]?r[1]+' · ':'')+'Gấu Ôn Thi Tư tưởng HCM';
+  const h=r[0]?'#/'+r[0]:'';if((location.hash||'')!==h){try{history.pushState(null,'',location.pathname+location.search+h)}catch(e){}}}
+function fromHash(){const k=(location.hash||'').replace(/^#\/?/,'');const f=Object.keys(ROUTE).find(x=>ROUTE[x][0]===k)||'home';
+  const need=(f==='quiz'||f==='result'||f==='review');U.screen=(need&&!U.ses)?'home':f;U.side=false;if(U.screen==='tips'){U.tip={list:[],i:0,show:false}}if(U.screen==='flash'){U.fl={list:[],i:0,back:false,onlyNew:false,dirty:true}}render();window.scrollTo(0,0)}
+window.addEventListener('popstate',fromHash);
 function render(){
-  renderAuth();renderSide();
+  renderAuth();renderSide();syncRoute();
   const m=document.getElementById('main');
   const top=`<div class="topbar">${U.screen!=='home'?`<button class="pbtn f sm" data-act="home" style="display:flex;align-items:center;gap:8px">${svg(IC.home,20,'#C4607C')}Trang chủ</button>`:''}<button class="pbtn f sm filterbtn" data-act="side" aria-label="Mở bộ lọc và chế độ ôn" style="padding:10px 14px">${svg('M5 9h14M5 15h14',24,'#C4607C',2.6)}</button><div class="search"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#9A7580" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="gs" type="search" aria-label="Tìm câu hỏi theo từ khóa" placeholder="Tìm câu hỏi theo từ khóa" value="${esc(U.gq)}" autocomplete="off"></div>${meBtn()}</div>`;
   const msg=U.msg?`<div style="background:#FFF9EA;border-radius:24px;padding:16px 22px;font-weight:800;font-size:17px">${esc(U.msg)}</div>`:'';U.msg=null;
@@ -507,7 +513,7 @@ document.addEventListener('change',e=>{
   else if(a==='opt'){S[v]=t.checked?1:0;save();renderSide();if(U.screen==='exams')render()}
   else if(a==='fonly'){U.fl.onlyNew=t.checked;U.fl.dirty=true;U.fl.i=0;render()}
 });
-render();
+if(location.hash)fromHash();else render();
 </script>
 </body>
 </html>
